@@ -7,8 +7,7 @@ import type {
   TranscriptResponse,
 } from "./types";
 
-const API_BASE = "http://127.0.0.1:8000/api/v1";
-const WS_BASE = "ws://127.0.0.1:8000/api/v1";
+import { requireApiBase, requireWsBase } from "./backend";
 
 async function responseError(response: Response): Promise<Error> {
   const raw = await response.text();
@@ -21,20 +20,20 @@ async function responseError(response: Response): Promise<Error> {
 }
 
 export async function listInterviews(): Promise<Interview[]> {
-  const response = await fetch(`${API_BASE}/interviews`);
+  const response = await fetch(`${requireApiBase()}/interviews`);
   if (!response.ok) throw await responseError(response);
   return response.json() as Promise<Interview[]>;
 }
 
 export async function getTranscript(interviewId: string): Promise<TranscriptResponse> {
-  const response = await fetch(`${API_BASE}/interviews/${interviewId}/transcript`);
+  const response = await fetch(`${requireApiBase()}/interviews/${interviewId}/transcript`);
   if (!response.ok) throw await responseError(response);
   return response.json() as Promise<TranscriptResponse>;
 }
 
 
 export async function getReviewConfig(): Promise<ReviewConfig> {
-  const response = await fetch(`${API_BASE}/review/config`);
+  const response = await fetch(`${requireApiBase()}/review/config`);
   if (!response.ok) throw await responseError(response);
   return response.json() as Promise<ReviewConfig>;
 }
@@ -42,7 +41,7 @@ export async function getReviewConfig(): Promise<ReviewConfig> {
 export async function getInterviewReview(
   interviewId: string,
 ): Promise<InterviewReview | null> {
-  const response = await fetch(`${API_BASE}/interviews/${interviewId}/review`);
+  const response = await fetch(`${requireApiBase()}/interviews/${interviewId}/review`);
 
   if (response.status === 404) return null;
   if (!response.ok) throw await responseError(response);
@@ -54,7 +53,7 @@ export async function analyzeInterview(
   interviewId: string,
   model: "gpt-5.6-luna" | "gpt-5.6-sol",
 ): Promise<InterviewReview> {
-  const response = await fetch(`${API_BASE}/interviews/${interviewId}/review`, {
+  const response = await fetch(`${requireApiBase()}/interviews/${interviewId}/review`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ model }),
@@ -65,7 +64,7 @@ export async function analyzeInterview(
 }
 
 export async function deleteInterview(interviewId: string): Promise<void> {
-  const response = await fetch(`${API_BASE}/interviews/${interviewId}`, {
+  const response = await fetch(`${requireApiBase()}/interviews/${interviewId}`, {
     method: "DELETE",
   });
 
@@ -77,7 +76,7 @@ export async function deleteInterview(interviewId: string): Promise<void> {
 export async function getLatestInterviewJob(
   interviewId: string,
 ): Promise<JobEvent | null> {
-  const response = await fetch(`${API_BASE}/interviews/${interviewId}/jobs/latest`);
+  const response = await fetch(`${requireApiBase()}/interviews/${interviewId}/jobs/latest`);
 
   if (response.status === 404) return null;
   if (!response.ok) throw await responseError(response);
@@ -90,11 +89,11 @@ export async function getLatestInterviewJob(
 }
 
 export function getAudioUrl(interviewId: string): string {
-  return `${API_BASE}/interviews/${interviewId}/audio`;
+  return `${requireApiBase()}/interviews/${interviewId}/audio`;
 }
 
 export function getTranscriptDownloadUrl(interviewId: string): string {
-  return `${API_BASE}/interviews/${interviewId}/transcript/download`;
+  return `${requireApiBase()}/interviews/${interviewId}/transcript/download`;
 }
 
 export async function uploadInterview(input: {
@@ -118,7 +117,7 @@ export async function uploadInterview(input: {
   if (input.targetLevel.trim()) form.append("target_level", input.targetLevel.trim());
   if (input.roundType.trim()) form.append("round_type", input.roundType.trim());
 
-  const response = await fetch(`${API_BASE}/interviews/upload`, {
+  const response = await fetch(`${requireApiBase()}/interviews/upload`, {
     method: "POST",
     body: form,
   });
@@ -140,7 +139,7 @@ export async function updateInterview(
     roundType: string;
   },
 ): Promise<Interview> {
-  const response = await fetch(`${API_BASE}/interviews/${interviewId}`, {
+  const response = await fetch(`${requireApiBase()}/interviews/${interviewId}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -162,7 +161,7 @@ export async function cancelInterviewProcessing(
   interviewId: string,
 ): Promise<JobEvent> {
   const response = await fetch(
-    `${API_BASE}/interviews/${interviewId}/process/cancel`,
+    `${requireApiBase()}/interviews/${interviewId}/process/cancel`,
     { method: "POST" },
   );
 
@@ -179,7 +178,7 @@ export async function processInterview(
   interviewId: string,
 ): Promise<ProcessInterviewResponse> {
   const response = await fetch(
-    `${API_BASE}/interviews/${interviewId}/process`,
+    `${requireApiBase()}/interviews/${interviewId}/process`,
     { method: "POST" },
   );
 
@@ -192,7 +191,7 @@ export function subscribeToJob(
   onEvent: (event: JobEvent) => void,
   onError: (error: Error) => void,
 ): () => void {
-  const socket = new WebSocket(`${WS_BASE}/jobs/${jobId}/events`);
+  const socket = new WebSocket(`${requireWsBase()}/jobs/${jobId}/events`);
 
   socket.onmessage = (message) => {
     try {

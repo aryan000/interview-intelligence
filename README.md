@@ -611,6 +611,10 @@ Do not send content to an external provider unless you are permitted to do so.
 
 ---
 
+## Cloud frontend deployment
+
+The React UI can be built and hosted on Cloudflare Workers Static Assets. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for setup, build validation, backend configuration and security boundaries. The hosted frontend does not expose the local backend or synchronize data in Phase 1.
+
 ## Cloudflare direction
 
 The existing product architecture supports an optional cloud workspace.

@@ -63,3 +63,11 @@ tmp/
 # Logs
 *.log
 logs/
+# Frontend dependencies, build cache and generated Vite configuration
+node_modules/
+.wrangler/
+*.tsbuildinfo
+/frontend/vite.config.js
+/frontend/vite.config.d.ts
+.env.*
+!.env.example

@@ -16,6 +16,7 @@ import {
   updateInterview,
   uploadInterview,
 } from "./api";
+import { backendConfig } from "./backend";
 import type { Interview, InterviewReview, JobEvent, ReviewConfig, TranscriptLine } from "./types";
 
 type UploadFormState = {
@@ -345,6 +346,11 @@ export default function App() {
     let unsubscribe: (() => void) | null = null;
 
     const load = async () => {
+      if (!backendConfig.apiBase) {
+        setError(backendConfig.message);
+        setIsLoading(false);
+        return;
+      }
       try {
         const loaded = await refreshInterviews();
 
@@ -1865,7 +1871,7 @@ export default function App() {
             </p>
           </div>
 
-          <button className="primary-button" type="button" onClick={() => setIsUploadOpen(true)}>
+          <button className="primary-button" type="button" disabled={!backendConfig.apiBase || isLoading || !!error} onClick={() => setIsUploadOpen(true)}>
             <span>＋</span>
             Add interview
           </button>
@@ -1993,12 +1999,12 @@ export default function App() {
         <section className="stats-grid">
           <div className="stat-card">
             <span className="stat-label">Total interviews</span>
-            <strong>{interviews.length}</strong>
+            <strong>{isLoading || error ? "—" : interviews.length}</strong>
             <span className="stat-help">Across every company and round</span>
           </div>
           <div className="stat-card">
             <span className="stat-label">Ready to review</span>
-            <strong>{readyCount}</strong>
+            <strong>{isLoading || error ? "—" : readyCount}</strong>
             <span className="stat-help">Processed transcripts available</span>
           </div>
           <div className="stat-card stat-card-accent">
@@ -2074,8 +2080,11 @@ export default function App() {
             <div className="empty-state">Loading interviews…</div>
           ) : error ? (
             <div className="empty-state error-state">
-              <strong>Could not load your interviews.</strong>
-              <span>{error}</span>
+              <strong>{backendConfig.apiBase ? "Could not load your interviews." : "Backend not connected"}</strong>
+              <span role="status">{error}</span>
+              {backendConfig.apiBase && (
+                <button className="secondary-button" type="button" onClick={() => window.location.reload()}>Retry connection</button>
+              )}
             </div>
           ) : interviews.length === 0 ? (
             <div className="empty-state">
